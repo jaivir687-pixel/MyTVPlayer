@@ -38,6 +38,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -615,10 +620,12 @@ fun TvMainScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .focusRequester(searchFieldFocus)
-                                        .focusProperties {
-                                            if (filteredMovies.isNotEmpty()) {
-                                                down = if (heroIsVisible) contentFirstFocus else contentFirstFocus
-                                            }
+                                        .onPreviewKeyEvent { event ->
+                                            if (event.type == KeyEventType.KeyDown &&
+                                                event.key == Key.DirectionDown && filteredMovies.isNotEmpty()) {
+                                                contentFirstFocus.requestFocus()
+                                                true
+                                            } else false
                                         },
                                     textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
                                     cursorBrush = SolidColor(NetflixRed),
