@@ -111,6 +111,7 @@ fun VideoPlayer(
     }
 
     if (isResolving) {
+        BackHandler(enabled = onBackClick != null) { onBackClick?.invoke() }
         Box(
             modifier = modifier
                 .fillMaxSize()
