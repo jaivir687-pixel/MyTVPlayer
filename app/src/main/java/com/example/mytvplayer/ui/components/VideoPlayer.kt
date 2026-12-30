@@ -1231,7 +1231,7 @@ private fun NetflixPlayerShell(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(isLocked, showControls, showSettings, errorMessage) {
+                .pointerInput(isLocked, showUnlockHint, showControls, showSettings, errorMessage) {
                     detectTapGestures(
                         onTap = {
                             if (errorMessage != null) return@detectTapGestures
