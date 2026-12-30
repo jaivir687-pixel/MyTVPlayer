@@ -625,7 +625,7 @@ fun TvMainScreen(
                                         .focusRequester(searchFieldFocus)
                                         .focusProperties {
                                             if (filteredMovies.isNotEmpty()) {
-                                                down = if (heroIsVisible) contentFirstFocus else firstGridCardFocus
+                                                down = if (heroIsVisible) contentFirstFocus else contentFirstFocus
                                             }
                                         },
                                     textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
