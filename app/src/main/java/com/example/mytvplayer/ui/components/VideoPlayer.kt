@@ -420,7 +420,7 @@ private fun VlcVideoPlayer(
     LaunchedEffect(totalDurationMs) {
         if (totalDurationMs > 0 && !restoredHistory) {
             restoredHistory = true
-            val savedPos = WatchHistoryManager.getSavedPosition(context, directPlayableUrl)
+            val savedPos = WatchHistoryManager.getSavedPosition(context, rawVideoUrl)
             if (savedPos in 3001L until (totalDurationMs - 5000L)) {
                 currentPosMs = savedPos
                 runVlcAction { mediaPlayer.time = savedPos }
@@ -798,7 +798,7 @@ private fun ExoVideoPlayer(
             .apply { if (isHls) setMimeType(MimeTypes.APPLICATION_M3U8) }
             .build()
 
-        val savedPosition = WatchHistoryManager.getSavedPosition(context, directPlayableUrl)
+        val savedPosition = WatchHistoryManager.getSavedPosition(context, rawVideoUrl)
         isLiveStream = isHls
 
         exoPlayer.setMediaItem(mediaItem)
