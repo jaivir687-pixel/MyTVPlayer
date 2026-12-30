@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Internet Permission -->
+    <!-- Internet, Notification & Storage Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
-    <!-- Android TV requirements -->
+    <!-- 1. Universal: TV और Touchscreen दोनों false हैं -->
     <uses-feature
         android:name="android.software.leanback"
-        android:required="true" />
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
@@ -24,16 +23,23 @@
         android:hardwareAccelerated="true"
         android:theme="@style/Theme.AppCompat.NoActionBar">
 
+        <!-- ⭐ पूरा पैकेज नाम दिया गया है ताकि ClassNotFoundException कभी न आए ⭐ -->
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.mytvplayer.MainActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
+                <!-- 📱 मोबाइल फोन के लिए ऐप आइकन -->
+                <category android:name="android.intent.category.LAUNCHER" />
+
+                <!-- 📺 एंड्रॉयड टीवी के लिए Leanback बैनर -->
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
 
+        <!-- In-App Auto Update File Provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
