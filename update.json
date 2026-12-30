@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "1.0.41",
-  "apkUrl": "https://github.com/jaivir687-pixel/MyTVPlayer/releases/download/v1.0.41/MyTVPlayer_v1.0.41.apk",
-  "releaseNotes": "1. Search Bar is now working!\n2. Settings menu added.\n3. Profile icon removed."
+  "versionCode": 42,
+  "versionName": "1.0.42",
+  "apkUrl": "https://github.com/jaivir687-pixel/MyTVPlayer/releases/download/v1.0.42/MyTVPlayer_v1.0.42.apk",
+  "releaseNotes": "New MYTV phone and Android TV browsing design, My List, phone Downloads with offline playback, and playback, navigation and download fixes. HLS offline downloads are not supported."
 }
