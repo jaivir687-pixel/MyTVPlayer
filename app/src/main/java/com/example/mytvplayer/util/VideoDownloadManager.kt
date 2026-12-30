@@ -250,7 +250,7 @@ object VideoDownloadManager {
             } catch (e: CancellationException) {
                 // User paused
             } catch (e: Exception) {
-                updateTask(context, task.copy(status = DownloadStatus.FAILED))
+                if (isActive) updateTask(context, task.copy(status = DownloadStatus.FAILED))
             }
         }
 
