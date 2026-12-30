@@ -103,6 +103,10 @@ object VideoDownloadManager {
             Toast.makeText(context, "Download link not available!", Toast.LENGTH_SHORT).show()
             return
         }
+        if (videoUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+            Toast.makeText(context, "HLS offline downloads are not supported", Toast.LENGTH_LONG).show()
+            return
+        }
 
         val id = videoUrl.hashCode().toString()
         val cleanTitle = title.replace("[^a-zA-Z0-9.-]".toRegex(), "_")
