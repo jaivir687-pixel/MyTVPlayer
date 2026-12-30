@@ -132,7 +132,11 @@ object VideoDownloadManager {
 
         updateTask(context, task)
         Toast.makeText(context, "📥 Download started!", Toast.LENGTH_SHORT).show()
-        downloadInternal(context, task)
+        val previousJob = activeJobs[id]
+        scope.launch(Dispatchers.Main) {
+            previousJob?.cancelAndJoin()
+            downloadInternal(context, task)
+        }
     }
 
     // ⏸️ पॉज करें
@@ -157,14 +161,17 @@ object VideoDownloadManager {
 
     // 🗑️ डिलीट करें
     fun deleteDownload(context: Context, id: String) {
-        val previousJob = activeJobs.remove(id)
+        val previousJob = activeJobs[id]
         previousJob?.cancel()
         val task = _downloadList.value.find { it.id == id } ?: return
         _downloadList.value = _downloadList.value.filter { it.id != id }
         saveToStorage(context)
         scope.launch(Dispatchers.Main) {
             previousJob?.join()
-            File(task.filePath).delete()
+            if (activeJobs[id] === previousJob) {
+                activeJobs.remove(id)
+                File(task.filePath).delete()
+            }
         }
     }
 
