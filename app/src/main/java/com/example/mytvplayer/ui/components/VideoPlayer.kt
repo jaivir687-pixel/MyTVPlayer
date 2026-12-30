@@ -749,7 +749,7 @@ private fun ExoVideoPlayer(
                         isBuffering = false
                         errorMessage = null
                         isPlaying = exoPlayer.playWhenReady
-                        val live = exoPlayer.isCurrentMediaItemLive || directPlayableUrl.contains(".m3u8", ignoreCase = true)
+                        val live = exoPlayer.isCurrentMediaItemLive
                         isLiveStream = live
                         totalPosLabel = if (isLiveStream) "LIVE" else if (exoPlayer.duration > 0) formatTime(exoPlayer.duration) else "00:00"
                     }
@@ -799,7 +799,7 @@ private fun ExoVideoPlayer(
             .build()
 
         val savedPosition = WatchHistoryManager.getSavedPosition(context, rawVideoUrl)
-        isLiveStream = isHls
+        isLiveStream = false
 
         exoPlayer.setMediaItem(mediaItem)
         if (!isLiveStream && savedPosition > 3000) {
