@@ -624,8 +624,12 @@ fun TvMainScreen(
                                             if (event.type == KeyEventType.KeyDown &&
                                                 event.key == Key.DirectionDown && filteredMovies.isNotEmpty() &&
                                                 event.nativeKeyEvent.hasNoModifiers()) {
-                                                contentFirstFocus.requestFocus()
-                                                true
+                                                try {
+                                                    contentFirstFocus.requestFocus()
+                                                    true
+                                                } catch (_: IllegalStateException) {
+                                                    false
+                                                }
                                             } else false
                                         },
                                     textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
