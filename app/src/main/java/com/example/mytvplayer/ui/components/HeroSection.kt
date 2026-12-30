@@ -1,141 +1,207 @@
 package com.example.mytvplayer.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.*
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.mytvplayer.model.Movie
-import com.example.mytvplayer.ui.theme.AccentBlue
-import com.example.mytvplayer.ui.theme.EpisodeTileBackground
-import com.example.mytvplayer.ui.theme.RatingYellow
+import com.example.mytvplayer.ui.theme.*
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun HeroSection(
     movie: Movie,
     onPlayClick: () -> Unit,
-    modifier: Modifier = Modifier
+    isSaved: Boolean = false,
+    onToggleSaved: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    playFocusRequester: FocusRequester? = null,
+    downFocusRequester: FocusRequester? = null
 ) {
+    val context = LocalContext.current
+    var isPlayFocused by remember { mutableStateOf(false) }
+
+    val imageRequest = remember(movie.thumbnailUrl) {
+        ImageRequest.Builder(context)
+            .data(movie.thumbnailUrl)
+            .size(960, 540)
+            .crossfade(150)
+            .build()
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(400.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .height(340.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .border(1.dp, BorderSubtle, RoundedCornerShape(14.dp))
+            .background(SurfaceDark)
     ) {
-        // Background Image
         AsyncImage(
-            model = movie.thumbnailUrl,
-            contentDescription = null,
+            model = imageRequest,
+            contentDescription = movie.title,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
 
-        // Gradient Overlay
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.8f),
+                            BgObsidian.copy(alpha = 0.96f),
+                            BgObsidian.copy(alpha = 0.70f),
                             Color.Transparent
-                        ),
-                        startX = 0f,
-                        endX = 1000f
+                        )
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            BgObsidian.copy(alpha = 0.92f)
+                        )
                     )
                 )
         )
 
-        // Content
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .padding(48.dp),
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 30.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.Bottom
         ) {
-            Text(
-                text = movie.title.uppercase(),
-                style = MaterialTheme.typography.displayMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 2.sp
-            )
-            
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.padding(vertical = 12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(text = "2024", color = Color.LightGray, style = MaterialTheme.typography.labelMedium)
-                Text(text = "Action / Fantasy", color = Color.LightGray, style = MaterialTheme.typography.labelMedium)
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    colors = SurfaceDefaults.colors(containerColor = Color.DarkGray.copy(alpha = 0.5f))
+                Box(
+                    modifier = Modifier
+                        .size(width = 18.dp, height = 22.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(NetflixRed),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = " A ",
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 10.sp
-                    )
+                    Text("M", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black)
                 }
-                Text(text = "2h 18m", color = Color.LightGray, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = if (movie.isSeries) "S E R I E S" else "F I L M",
+                    color = TextSecondary,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp
+                )
             }
 
+            Spacer(modifier = Modifier.height(6.dp))
+
             Text(
-                text = movie.description.ifBlank { "A fearless warrior rises against the forces of darkness to protect a kingdom on the brink of destruction." },
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.LightGray,
-                modifier = Modifier.widthIn(max = 500.dp),
-                maxLines = 3
+                text = movie.title,
+                style = MaterialTheme.typography.headlineLarge,
+                color = TextPrimary,
+                fontWeight = FontWeight.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 560.dp)
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(
-                    onClick = onPlayClick,
-                    modifier = Modifier.height(48.dp),
-                    colors = ButtonDefaults.colors(
-                        containerColor = EpisodeTileBackground,
-                        contentColor = Color.White,
-                        focusedContainerColor = EpisodeTileBackground.copy(alpha = 0.8f),
-                        focusedContentColor = RatingYellow
-                    )
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Play Now")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("FEATURED", color = Color(0xFF46D369), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("•", color = TextMuted)
+                Text(movie.category, color = TextSecondary, fontSize = 12.sp)
+                if (movie.isSeries && movie.episodes.isNotEmpty()) {
+                    Text("•", color = TextMuted)
+                    Text("${movie.episodes.size} Episodes", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
+            }
 
-                OutlinedButton(
-                    onClick = { /* TODO */ },
-                    modifier = Modifier.height(48.dp),
-                    colors = ButtonDefaults.colors(
-                        containerColor = Color.Transparent,
-                        contentColor = Color.White,
-                        focusedContainerColor = EpisodeTileBackground.copy(alpha = 0.8f),
-                        focusedContentColor = RatingYellow
-                    )
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("My List")
-                }
+            if (movie.description.isNotBlank() && movie.description != "Any description") {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = movie.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                    modifier = Modifier.widthIn(max = 520.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(
+                onClick = onPlayClick,
+                modifier = Modifier
+                    .height(42.dp)
+                    .then(if (playFocusRequester != null) Modifier.focusRequester(playFocusRequester) else Modifier)
+                    .then(if (downFocusRequester != null) Modifier.focusProperties { down = downFocusRequester } else Modifier)
+                    .onFocusChanged { isPlayFocused = it.isFocused }
+                    .then(
+                        if (isPlayFocused) Modifier.border(BorderStroke(2.dp, Color.White), RoundedCornerShape(6.dp))
+                        else Modifier
+                    ),
+                colors = ButtonDefaults.colors(
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                    focusedContainerColor = NetflixRed,
+                    focusedContentColor = Color.White
+                ),
+                shape = ButtonDefaults.shape(RoundedCornerShape(6.dp))
+            ) {
+                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (movie.isSeries) "Play Ep 1" else "Play",
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp
+                )
+            }
+            Button(
+                onClick = onToggleSaved,
+                colors = ButtonDefaults.colors(containerColor = SurfaceElevated, contentColor = Color.White,
+                    focusedContainerColor = Color.White, focusedContentColor = Color.Black),
+                shape = ButtonDefaults.shape(RoundedCornerShape(6.dp))
+            ) {
+                Icon(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                    contentDescription = null, modifier = Modifier.size(19.dp))
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(if (isSaved) "Saved" else "My List")
+            }
             }
         }
     }

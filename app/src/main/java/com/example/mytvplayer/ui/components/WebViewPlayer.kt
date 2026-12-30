@@ -69,7 +69,7 @@ fun WebViewPlayer(
                         )
                     }
                 }
-                
+
                 loadUrl(url)
             }
         }
