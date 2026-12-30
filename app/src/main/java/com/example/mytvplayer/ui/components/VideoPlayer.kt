@@ -626,7 +626,7 @@ private fun VlcVideoPlayer(
             interactionTick++
             VideoDownloadManager.startDownload(
                 context = context,
-                videoUrl = rawVideoUrl,
+                videoUrl = directPlayableUrl,
                 title = title.ifEmpty { "Movie_${System.currentTimeMillis()}" },
                 thumbnailUrl = thumbnailUrl
             )
@@ -1021,7 +1021,7 @@ private fun ExoVideoPlayer(
             interactionTick++
             VideoDownloadManager.startDownload(
                 context = context,
-                videoUrl = rawVideoUrl,
+                videoUrl = directPlayableUrl,
                 title = title.ifEmpty { "Movie_${System.currentTimeMillis()}" },
                 thumbnailUrl = thumbnailUrl
             )
