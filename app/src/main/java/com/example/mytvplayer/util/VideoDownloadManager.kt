@@ -112,7 +112,7 @@ object VideoDownloadManager {
 
         val existing = _downloadList.value.find { it.id == id }
         if (existing != null && existing.status == DownloadStatus.COMPLETED) {
-            Toast.makeText(context, "Already downloaded in Gallery!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Already downloaded in MYTV storage!", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -174,6 +174,12 @@ object VideoDownloadManager {
                     return@launch
                 }
 
+                val contentType = response.header("Content-Type").orEmpty().lowercase()
+                if (contentType.contains("text/html") || contentType.contains("mpegurl") ||
+                    task.videoUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                    updateTask(context, task.copy(status = DownloadStatus.FAILED))
+                    return@launch
+                }
                 val body = response.body ?: run {
                     updateTask(context, task.copy(status = DownloadStatus.FAILED))
                     return@launch
