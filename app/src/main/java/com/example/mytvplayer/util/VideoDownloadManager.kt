@@ -138,7 +138,6 @@ object VideoDownloadManager {
     // ⏸️ पॉज करें
     fun pauseDownload(context: Context, id: String) {
         activeJobs[id]?.cancel()
-        activeJobs.remove(id)
         val task = _downloadList.value.find { it.id == id } ?: return
         updateTask(context, task.copy(status = DownloadStatus.PAUSED))
     }
@@ -147,18 +146,26 @@ object VideoDownloadManager {
     fun resumeDownload(context: Context, id: String) {
         val task = _downloadList.value.find { it.id == id } ?: return
         updateTask(context, task.copy(status = DownloadStatus.DOWNLOADING))
-        downloadInternal(context, task)
+        val previousJob = activeJobs[id]
+        scope.launch(Dispatchers.Main) {
+            previousJob?.cancelAndJoin()
+            if (_downloadList.value.any { it.id == id && it.status == DownloadStatus.DOWNLOADING }) {
+                downloadInternal(context, task)
+            }
+        }
     }
 
     // 🗑️ डिलीट करें
     fun deleteDownload(context: Context, id: String) {
-        activeJobs[id]?.cancel()
-        activeJobs.remove(id)
+        val previousJob = activeJobs.remove(id)
+        previousJob?.cancel()
         val task = _downloadList.value.find { it.id == id } ?: return
-        val file = File(task.filePath)
-        if (file.exists()) file.delete()
         _downloadList.value = _downloadList.value.filter { it.id != id }
         saveToStorage(context)
+        scope.launch(Dispatchers.Main) {
+            previousJob?.join()
+            File(task.filePath).delete()
+        }
     }
 
     private fun downloadInternal(context: Context, task: DownloadTask) {
