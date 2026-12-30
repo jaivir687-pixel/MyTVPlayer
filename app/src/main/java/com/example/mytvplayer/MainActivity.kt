@@ -171,30 +171,6 @@ fun AppNavigation(isTv: Boolean) {
                         Text("Loading Library...", color = TextSecondary, fontSize = 13.sp)
                     }
                 }
-            } else if (allMovies!!.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                        Text("Unable to load library", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text("Check your internet connection and try again.", color = TextSecondary, fontSize = 13.sp)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        var isRetryFocused by remember { mutableStateOf(false) }
-                        androidx.compose.material3.Surface(
-                            onClick = { loadMovies() },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isRetryFocused) Color.White else NetflixRed,
-                            border = BorderStroke(2.dp, if (isRetryFocused) NetflixRed else Color.Transparent),
-                            modifier = Modifier.onFocusChanged { isRetryFocused = it.isFocused }
-                        ) {
-                            Text(
-                                text = "Retry",
-                                color = if (isRetryFocused) Color.Black else Color.White,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
-                            )
-                        }
-                    }
-                }
             } else if (selectedEpisode != null) {
                 Box(
                     modifier = Modifier
