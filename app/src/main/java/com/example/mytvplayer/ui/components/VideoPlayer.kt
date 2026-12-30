@@ -519,6 +519,7 @@ private fun VlcVideoPlayer(
         episodeTitle = episodeTitle,
         badgeText = "VLC",
         isLiveStream = false,
+        canDownload = !directPlayableUrl.startsWith("file:", ignoreCase = true),
         isPlaying = isPlaying,
         isBuffering = isBuffering,
         bufferingPercent = bufferingPercent,
@@ -913,6 +914,7 @@ private fun ExoVideoPlayer(
         episodeTitle = episodeTitle,
         badgeText = if (isLiveStream) "LIVE" else "HD",
         isLiveStream = isLiveStream,
+        canDownload = !directPlayableUrl.startsWith("file:", ignoreCase = true),
         isPlaying = isPlaying,
         isBuffering = isBuffering,
         bufferingPercent = 0,
@@ -1070,6 +1072,7 @@ private fun NetflixPlayerShell(
     episodeTitle: String?,
     badgeText: String,
     isLiveStream: Boolean,
+    canDownload: Boolean,
     isPlaying: Boolean,
     isBuffering: Boolean,
     bufferingPercent: Int,
@@ -1447,7 +1450,7 @@ private fun NetflixPlayerShell(
                         }
                     }
 
-                    if (!isTv && !isLiveStream) {
+                    if (!isTv && !isLiveStream && canDownload) {
                         Surface(
                             onClick = onDownloadClick,
                             shape = CircleShape,
