@@ -622,7 +622,8 @@ fun TvMainScreen(
                                         .focusRequester(searchFieldFocus)
                                         .onPreviewKeyEvent { event ->
                                             if (event.type == KeyEventType.KeyDown &&
-                                                event.key == Key.DirectionDown && filteredMovies.isNotEmpty()) {
+                                                event.key == Key.DirectionDown && filteredMovies.isNotEmpty() &&
+                                                event.nativeKeyEvent.hasNoModifiers()) {
                                                 contentFirstFocus.requestFocus()
                                                 true
                                             } else false
