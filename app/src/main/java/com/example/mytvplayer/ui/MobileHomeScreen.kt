@@ -39,6 +39,9 @@ import com.example.mytvplayer.model.Episode
 import com.example.mytvplayer.model.Movie
 import com.example.mytvplayer.ui.components.MobileIptvScreen
 import com.example.mytvplayer.ui.theme.*
+import com.example.mytvplayer.util.DownloadStatus
+import com.example.mytvplayer.util.DownloadTask
+import com.example.mytvplayer.util.VideoDownloadManager
 import com.example.mytvplayer.util.MyListManager
 import com.example.mytvplayer.util.WatchHistoryItem
 import com.example.mytvplayer.util.WatchHistoryManager
@@ -56,11 +59,14 @@ fun MobileHomeScreen(
     onSearchOpenChange: (Boolean) -> Unit = {},
     onMovieClick: (Movie) -> Unit,
     onContinueClick: ((Movie, Episode?) -> Unit)? = null,
-    onCheckUpdate: (() -> Unit)? = null
+    onCheckUpdate: (() -> Unit)? = null,
+    onPlayDownload: (DownloadTask) -> Unit = {}
 ) {
     val context = LocalContext.current
     var historyItems by remember { mutableStateOf(WatchHistoryManager.getHistory(context)) }
     var savedIds by remember { mutableStateOf(MyListManager.ids(context)) }
+    val downloads by VideoDownloadManager.downloadList.collectAsState()
+    LaunchedEffect(Unit) { VideoDownloadManager.init(context) }
     fun toggleSaved(movie: Movie) { savedIds = MyListManager.toggle(context, movie.id) }
 
     LaunchedEffect(selectedTab, movies) {
@@ -97,7 +103,8 @@ fun MobileHomeScreen(
                         Triple(0, "Home", Icons.Default.Home),
                         Triple(1, "Live TV", Icons.Default.LiveTv),
                         Triple(2, "My List", Icons.Default.Bookmark),
-                        Triple(3, "Settings", Icons.Default.Settings)
+                        Triple(3, "Downloads", Icons.Default.Download),
+                        Triple(4, "Settings", Icons.Default.Settings)
                     )
                     items.forEach { (index, label, icon) ->
                         val isSelected = selectedTab == index
@@ -411,6 +418,39 @@ fun MobileHomeScreen(
                 }
 
                 3 -> {
+                    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        item { Text("Downloads", color = TextPrimary, fontSize = 26.sp, fontWeight = FontWeight.Black) }
+                        if (downloads.isEmpty()) {
+                            item { Text("Downloaded videos will appear here for offline playback.", color = TextSecondary) }
+                        }
+                        items(downloads, key = { it.id }) { task ->
+                            Surface(color = SurfaceDark, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(task.title, color = TextPrimary, fontWeight = FontWeight.Bold, maxLines = 2)
+                                    Text(
+                                        when (task.status) {
+                                            DownloadStatus.COMPLETED -> "Ready to watch offline"
+                                            DownloadStatus.DOWNLOADING -> "Downloading ${(task.progress * 100).toInt()}%"
+                                            DownloadStatus.PAUSED -> "Paused ${(task.progress * 100).toInt()}%"
+                                            DownloadStatus.FAILED -> "Download failed"
+                                        },
+                                        color = TextSecondary, fontSize = 12.sp
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        when (task.status) {
+                                            DownloadStatus.COMPLETED -> TextButton(onClick = { onPlayDownload(task) }) { Text("Play", color = Color.White) }
+                                            DownloadStatus.DOWNLOADING -> TextButton(onClick = { VideoDownloadManager.pauseDownload(context, task.id) }) { Text("Pause", color = Color.White) }
+                                            DownloadStatus.PAUSED, DownloadStatus.FAILED -> TextButton(onClick = { VideoDownloadManager.resumeDownload(context, task.id) }) { Text("Resume", color = Color.White) }
+                                        }
+                                        TextButton(onClick = { VideoDownloadManager.deleteDownload(context, task.id) }) { Text("Delete", color = NetflixRed) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                4 -> {
                     MobileSettingsScreen(
                         onClearHistory = {
                             historyItems.forEach { WatchHistoryManager.deleteItem(context, it.videoUrl) }

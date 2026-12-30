@@ -2,6 +2,8 @@
 package com.example.mytvplayer
 
 import android.os.Bundle
+import android.net.Uri
+import java.io.File
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -260,7 +262,21 @@ fun AppNavigation(isTv: Boolean) {
                                 selectedEpisode = ep
                             }
                         },
-                        onCheckUpdate = { checkUpdateNow(manualCheck = true) }
+                        onCheckUpdate = { checkUpdateNow(manualCheck = true) },
+                        onPlayDownload = { task ->
+                            val file = File(task.filePath)
+                            if (file.isFile) {
+                                selectedMovie = Movie(
+                                    id = task.id,
+                                    title = task.title,
+                                    videoUrl = Uri.fromFile(file).toString(),
+                                    thumbnailUrl = task.thumbnailUrl,
+                                    isSeries = false
+                                )
+                            } else {
+                                Toast.makeText(context, "Download no longer exists", Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     )
                 }
             }

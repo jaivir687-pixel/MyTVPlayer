@@ -59,6 +59,7 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
@@ -687,7 +688,7 @@ private fun ExoVideoPlayer(
             .setConstantBitrateSeekingAlwaysEnabled(true)
 
         val mediaSourceFactory = DefaultMediaSourceFactory(context, extractorsFactory)
-            .setDataSourceFactory(httpDataSourceFactory)
+            .setDataSourceFactory(DefaultDataSource.Factory(context, httpDataSourceFactory))
 
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(mediaSourceFactory)
